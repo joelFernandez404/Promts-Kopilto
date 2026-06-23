@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompts Kopiloto — IA + Notion</title>
+<style>
+  :root{
+    --bg: #060912;
+    --bg-soft: #0b1220;
+    --panel: #0e1626;
+    --panel-border: #1c2940;
+    --blue-900: #07142b;
+    --blue-700: #0f3d8c;
+    --blue-500: #1f6fe5;
+    --blue-300: #5fa3ff;
+    --ice: #cfe3ff;
+    --text: #eaf0fb;
+    --text-dim: #93a4c4;
+    --accent-glow: #2a7dff;
+    --radius: 14px;
+    font-size: 16px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body{
+    background:
+      radial-gradient(circle at 15% -10%, rgba(31,111,229,0.25), transparent 45%),
+      radial-gradient(circle at 90% 10%, rgba(95,163,255,0.12), transparent 40%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+    min-height: 100vh;
+  }
+
+  .wrap{
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* HEADER */
+  header.hero{
+    padding: 64px 0 56px;
+    text-align: center;
+    position: relative;
+  }
+
+  .logo-slot{
+    width: 86px;
+    height: 86px;
+    margin: 0 auto 28px;
+    border: 1.5px dashed var(--panel-border);
+    border-radius: 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: .04em;
+    text-align:center;
+    background: rgba(255,255,255,0.02);
+    line-height: 1.3;
+    overflow: hidden;
+  }
+  .logo-slot img{ width:100%; height:100%; object-fit:contain; display:none; }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size: 12.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--blue-300);
+    background: rgba(31,111,229,0.08);
+    border: 1px solid rgba(95,163,255,0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .eyebrow .dot{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--blue-300);
+    box-shadow: 0 0 8px var(--blue-300);
+  }
+
+  h1.brand{
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    line-height: 1.05;
+  }
+  h1.brand .accent{
+    background: linear-gradient(95deg, var(--blue-300), var(--blue-500) 60%, #8ec0ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle{
+    color: var(--text-dim);
+    font-size: 1.08rem;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .pill-row{
+    display:flex;
+    justify-content:center;
+    gap: 10px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .pill{
+    font-size: 12.5px;
+    color: var(--ice);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    padding: 7px 14px;
+    border-radius: 999px;
+  }
+
+  /* SECTION INTRO */
+  .section-head{
+    margin: 70px 0 34px;
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 18px;
+  }
+  .section-head h2{
+    font-size: 1.5rem;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .section-head p{
+    margin:0;
+    color: var(--text-dim);
+    font-size: .92rem;
+  }
+
+  /* CARDS */
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .card{
+    background: linear-gradient(165deg, var(--panel) 0%, #0a1120 100%);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .25s ease, transform .25s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-1px; left:-1px;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue-500), transparent 70%);
+    opacity: .8;
+  }
+  .card:hover{
+    border-color: rgba(95,163,255,0.35);
+  }
+
+  .card-top{
+    display:flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card-tag{
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--blue-300);
+    font-weight: 600;
+  }
+
+  .card-title{
+    font-size: 1.18rem;
+    font-weight: 700;
+    margin: 4px 0 0;
+    color: var(--text);
+  }
+
+  .card-desc{
+    color: var(--text-dim);
+    font-size: .9rem;
+    margin: 0 0 16px;
+    line-height: 1.55;
+  }
+
+  .prompt-box{
+    background: #050a14;
+    border: 1px solid #131d33;
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #cdddff;
+    white-space: pre-wrap;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .prompt-box::-webkit-scrollbar{ width: 7px; }
+  .prompt-box::-webkit-scrollbar-thumb{ background: #1c2940; border-radius: 10px; }
+
+  .gap{
+    color: #ffb454;
+    font-weight: 600;
+  }
+
+  .copy-btn{
+    margin-top: 16px;
+    width: 100%;
+    background: linear-gradient(95deg, var(--blue-700), var(--blue-500));
+    color: #fff;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-size: .92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+    box-shadow: 0 8px 20px -8px rgba(31,111,229,0.6);
+  }
+  .copy-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -6px rgba(31,111,229,0.75);
+  }
+  .copy-btn:active{ transform: translateY(0); }
+  .copy-btn.copied{
+    background: linear-gradient(95deg, #16a34a, #22c55e);
+  }
+  .copy-btn svg{ width:16px; height:16px; }
+
+  @media(min-width: 760px){
+    .grid{ grid-template-columns: 1fr 1fr; }
+    .card:first-child{ grid-column: 1 / -1; }
+  }
+
+  /* FOOTER */
+  footer{
+    margin-top: 90px;
+    padding: 36px 0 44px;
+    border-top: 1px solid var(--panel-border);
+    text-align: center;
+    color: var(--text-dim);
+    font-size: .85rem;
+  }
+  footer .powered{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    color: var(--text-dim);
+  }
+  footer .powered b{
+    color: var(--blue-300);
+    font-weight: 700;
+  }
+
+  @media (max-width: 480px){
+    header.hero{ padding: 48px 0 40px; }
+    .card{ padding: 22px 20px 20px; }
+  }
+/* SECCIÓN META-PROMPTS */
+.meta-grid{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap: 26px;
+}
+
+.meta-card{
+  background: linear-gradient(165deg, #0c1424 0%, #070d1a 100%);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 36px 36px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.meta-card::before{
+  content:"";
+  position:absolute;
+  top:-1px; left:-1px;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue-300), transparent 75%);
+  opacity: .9;
+}
+
+.meta-number{
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--blue-300);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.meta-title{
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+
+.meta-desc{
+  color: var(--text-dim);
+  font-size: .98rem;
+  line-height: 1.6;
+  margin: 0 0 22px;
+  max-width: 640px;
+}
+
+.meta-prompt-box{
+  background: #050a14;
+  border: 1px solid #131d33;
+  border-radius: 12px;
+  padding: 26px 28px;
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: #cdddff;
+  white-space: pre-wrap;
+  max-height: none;
+}
+
+.meta-card .copy-btn{
+  margin-top: 22px;
+  max-width: 260px;
+}
+
+@media(min-width: 760px){
+  .meta-grid{ grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div  id="logoSlot">
+      <img id="logoImg" src="https://res.cloudinary.com/dsifguhqm/image/upload/v1779123583/logoo_q4fn2z.png" alt="Logo Kopiloto">
+    </div>
+
+    <br>
+    <br>
+
+    <div class="eyebrow"><span class="dot"></span> Masterclass · IA + Notion</div>
+
+    <h1 class="brand">Prompts <span class="accent">Kopiloto</span></h1>
+    <p class="subtitle">
+      5 prompts esenciales para combinar ChatGPT, Claude o Gemini con la IA de Notion.
+      Copia, pega el gap entre corchetes con tu tema y listo.
+    </p>
+
+    <div class="pill-row">
+      <span class="pill">ChatGPT</span>
+      <span class="pill">Claude</span>
+      <span class="pill">Gemini</span>
+      <span class="pill">Notion AI</span>
+    </div>
+  </header>
+
+  <div class="section-head">
+    <h2>Biblioteca de prompts</h2>
+    <p>Reemplaza el texto en <span class="gap">[corchetes]</span> por tu caso de uso</p>
+  </div>
+
+  <div class="grid" id="cardsGrid"></div>
+  <div class="section-head">
+  <h2>Prompts para crear tus propios prompts</h2>
+  <p>Úsalos primero en ChatGPT o Claude para diseñar la estructura que necesitas</p>
+</div>
+
+<div class="meta-grid" id="metaGrid"></div>
+  <footer>
+    <div class="powered">powered by <b>Kopiloto</b></div>
+  </footer>
+
+</div>
+
+<script>
+const prompts = [
+  {
+    tag: "Base de datos",
+    title: "Arquitecto de Base de Datos / CRM en Notion",
+    desc: "Diseña la estructura completa de una base de datos profesional, lista para implementar.",
+    text: `Actúa como consultor senior especializado en arquitectura de bases de datos en Notion, con experiencia diseñando sistemas para [TIPO DE NEGOCIO O EQUIPO: ej. agencia de marketing, estudio freelance, equipo de ventas B2B].
+
+Necesito que diseñes una base de datos completa para gestionar [TEMA PRINCIPAL: ej. clientes y oportunidades de venta / inventario de productos / proveedores y contratos].
+
+Desarrolla lo siguiente con el máximo nivel de detalle:
+
+1. PROPIEDADES (COLUMNAS)
+   - Lista completa de propiedades necesarias, indicando para cada una: nombre, tipo de campo (texto, número, fecha, select, multi-select, persona, relación, fórmula, etc.) y su propósito.
+   - Incluye al menos una propiedad de tipo "Relación" y una de tipo "Fórmula" con su lógica explicada paso a paso.
+
+2. VISTAS RECOMENDADAS
+   - Propón mínimo 4 vistas (tabla, kanban, calendario, galería u otra) indicando qué filtros y agrupaciones debe tener cada una y para qué rol o momento del flujo de trabajo sirve.
+
+3. AUTOMATIZACIONES Y BUENAS PRÁCTICAS
+   - Sugiere reglas o automatizaciones nativas de Notion que ayuden a mantener la base actualizada (recordatorios, cambios de estado, etc.).
+
+4. EJEMPLOS DE REGISTROS
+   - Genera 3 registros de ejemplo completamente llenos, coherentes con el contexto de [TEMA PRINCIPAL].
+
+5. ERRORES COMUNES A EVITAR
+   - Lista 3 errores frecuentes al construir este tipo de base de datos y cómo evitarlos.
+
+Presenta la respuesta organizada con títulos claros y, donde sea posible, en formato de tabla.`
+  },
+  {
+    tag: "Formularios",
+    title: "Diseñador de Formularios Inteligentes",
+    desc: "Crea formularios conectados a bases de datos, con lógica de campos y flujo de confirmación.",
+    text: `Actúa como especialista en experiencia de usuario (UX) y automatización de procesos con formularios de Notion.
+
+Quiero crear un formulario para [OBJETIVO DEL FORMULARIO: ej. recibir solicitudes de soporte técnico / inscribir participantes a un evento / recopilar feedback de clientes].
+
+Desarrolla una propuesta completa que incluya:
+
+1. INTRODUCCIÓN DEL FORMULARIO
+   - Redacta un texto breve (máx. 3 líneas) que explique el propósito del formulario al usuario que lo va a llenar, en tono [TONO: ej. profesional / cercano / corporativo].
+
+2. ESTRUCTURA DE PREGUNTAS
+   - Lista cada pregunta en orden lógico, indicando: tipo de campo (texto corto, párrafo, selección única, selección múltiple, escala numérica, fecha, archivo adjunto), si es obligatoria u opcional, y un placeholder o ejemplo de respuesta.
+   - Agrupa las preguntas en secciones si el formulario es extenso.
+
+3. CONEXIÓN CON BASE DE DATOS
+   - Indica qué propiedades debería tener la base de datos de Notion que recibirá las respuestas, y qué tipo de dato corresponde a cada una.
+
+4. LÓGICA Y SEGUIMIENTO
+   - Sugiere qué propiedad de "Estado" se debería agregar para dar seguimiento a cada respuesta (ej. Nuevo / En proceso / Resuelto) y qué vista usar para gestionarlas.
+
+5. MENSAJE DE CONFIRMACIÓN
+   - Escribe el mensaje que verá el usuario al enviar el formulario, indicando próximos pasos o tiempo estimado de respuesta.
+
+Entrega todo organizado y listo para copiar directamente en Notion.`
+  },
+  {
+    tag: "Gestión de proyectos",
+    title: "Planificador Maestro de Proyectos",
+    desc: "Genera una plantilla completa de gestión de proyectos con tareas, vistas e hitos.",
+    text: `Actúa como Project Manager certificado (PMP) con experiencia implementando sistemas de gestión en Notion para equipos de [TAMAÑO DE EQUIPO: ej. 3 personas / 15 personas / freelance individual].
+
+Diseña una plantilla completa de gestión de proyectos para: [TIPO DE PROYECTO: ej. lanzamiento de un producto digital / organización de un evento corporativo / proyecto de diseño para un cliente].
+
+Incluye lo siguiente, con el mayor nivel de detalle posible:
+
+1. ARQUITECTURA DE PÁGINAS
+   - Propón la jerarquía de páginas y subpáginas necesarias (ej. Resumen del proyecto, Tareas, Recursos, Reuniones, Documentación) y qué contenido va en cada una.
+
+2. BASE DE DATOS DE TAREAS
+   - Define las propiedades necesarias: Estado, Responsable, Prioridad, Fecha límite, Fase del proyecto, Etiquetas, % de avance (fórmula), y cualquier otra relevante.
+
+3. VISTAS DE TRABAJO
+   - Propón mínimo 4 vistas distintas (por estado tipo kanban, por responsable, por fecha tipo calendario o timeline, y una vista general) explicando el propósito de cada una.
+
+4. HOJA DE RUTA E HITOS
+   - Crea una checklist de los 6 a 8 hitos clave del proyecto en orden cronológico, con una breve descripción de cada uno.
+
+5. RITUALES DE SEGUIMIENTO
+   - Sugiere una cadencia de reuniones o revisiones (semanal, quincenal) y qué se debe revisar en cada una usando esta plantilla.
+
+Organiza la respuesta con títulos y subtítulos claros, lista para adaptar directamente en Notion.`
+  },
+  {
+    tag: "Base de conocimiento",
+    title: "Curador de Wiki y Documentación Interna",
+    desc: "Estructura una base de conocimiento completa, escalable y fácil de mantener.",
+    text: `Actúa como especialista en gestión del conocimiento (Knowledge Management) con experiencia diseñando wikis internas en Notion para empresas en crecimiento.
+
+Ayúdame a estructurar una base de conocimiento interna para: [EQUIPO O EMPRESA: ej. equipo de marketing de una startup / proceso de onboarding de nuevos empleados / manual de procedimientos de atención al cliente].
+
+Desarrolla lo siguiente:
+
+1. MAPA DE CATEGORÍAS
+   - Propón una jerarquía de categorías y subcategorías (páginas y subpáginas) que organice todo el contenido de forma lógica y escalable.
+
+2. PLANTILLA ESTÁNDAR DE ARTÍCULO
+   - Diseña la estructura que debería tener cada artículo o página individual, incluyendo secciones como: Objetivo, Contenido principal, Pasos o procedimiento, Recursos relacionados, Responsable del contenido, Fecha de última actualización.
+
+3. SISTEMA DE ETIQUETAS
+   - Sugiere un conjunto de etiquetas (tags) para clasificar el contenido por tema, nivel de urgencia o departamento, y explica el criterio para asignarlas.
+
+4. PERMISOS Y GOBERNANZA
+   - Recomienda cómo organizar los permisos de edición vs. solo lectura según los roles del equipo, y qué proceso seguir para mantener la información actualizada (revisión periódica, responsables por sección).
+
+5. PLAN DE ADOPCIÓN
+   - Propón 3 acciones concretas para lograr que el equipo use y mantenga activamente esta wiki en el día a día.
+
+Presenta todo de forma clara, estructurada y lista para implementar en Notion.`
+  },
+  {
+    tag: "Dashboards y métricas",
+    title: "Constructor de Dashboards y Seguimiento de Metas",
+    desc: "Diseña un panel de control con fórmulas, métricas clave y visualización de progreso.",
+    text: `Actúa como analista de datos y especialista en productividad personal/organizacional, experto en construir dashboards de seguimiento en Notion.
+
+Quiero crear un dashboard para monitorear: [OBJETIVO A MEDIR: ej. hábitos diarios personales / OKRs trimestrales de un equipo / métricas de ventas mensuales].
+
+Desarrolla una propuesta completa que incluya:
+
+1. PROPIEDADES DE LA BASE DE DATOS
+   - Define las propiedades necesarias: Métrica/Indicador, Meta u objetivo, Valor actual, Fecha de registro, Responsable, Estado, y una propiedad de tipo Fórmula para calcular el % de progreso.
+
+2. FÓRMULAS CLAVE
+   - Escribe la lógica (en lenguaje de fórmulas de Notion) para calcular: porcentaje de avance hacia la meta, y un indicador visual de estado (ej. "En riesgo", "En curso", "Completado") basado en el progreso.
+
+3. DISEÑO DEL DASHBOARD PRINCIPAL
+   - Describe qué bloques debería tener la página principal del dashboard (resumen general, gráfico de progreso, lista de métricas en riesgo, próximas fechas límite) y en qué orden visual presentarlos.
+
+4. FRECUENCIA DE ACTUALIZACIÓN
+   - Recomienda cada cuánto se debe actualizar la información (diario, semanal, mensual) según el tipo de métrica, y quién debería ser responsable de hacerlo.
+
+5. ALERTAS Y SEGUIMIENTO
+   - Sugiere cómo identificar visualmente (colores, etiquetas) las métricas que requieren atención inmediata.
+
+Entrega la respuesta organizada con títulos claros, lista para construir directamente en Notion.`
+  },
+
+];
+
+const metaPrompts = [
+  {
+    title: "Generador de Prompts a Medida",
+    desc: "Úsalo cuando no sepas cómo redactar el prompt ideal: la IA te hace preguntas y construye el prompt final por ti.",
+    text: `Actúa como ingeniero de prompts experto, especializado en diseñar instrucciones claras y efectivas para modelos de lenguaje como ChatGPT, Claude o Gemini.
+
+Quiero que me ayudes a construir un prompt profesional para lograr lo siguiente: [DESCRIBE AQUÍ QUÉ QUIERES LOGRAR: ej. "crear una base de datos de Notion para gestionar mis finanzas personales" / "redactar correos de seguimiento a clientes" / "planificar el contenido de mi marca en redes sociales"].
+
+Sigue este proceso paso a paso:
+
+1. PRIMERO, HAZME PREGUNTAS
+   Antes de escribir nada, hazme entre 3 y 5 preguntas clave para entender el contexto completo: para qué lo necesito, quién lo va a usar, qué nivel de detalle espero, y si hay restricciones o preferencias específicas. No asumas nada que no te haya dicho.
+
+2. CON MIS RESPUESTAS, ENTRÉGAME TRES COSAS
+   a) El prompt final, redactado de forma clara, profesional y específica, asignando un rol adecuado a la IA que lo use, con instrucciones numeradas y espacios entre [corchetes] donde yo pueda personalizar detalles.
+   b) Una explicación breve de por qué lo estructuraste así: qué rol elegiste, qué información incluiste, y qué decisiones tomaste para que el resultado sea más preciso.
+   c) Una versión "corta" del mismo prompt, de no más de 4 líneas, para cuando necesite una versión rápida.
+
+3. AL FINAL
+   Pregúntame si quiero ajustar el tono (más formal, más cercano, más técnico) o el nivel de extensión del prompt final, y ofrece reescribirlo según mi respuesta.`
+  },
+  {
+    title: "Diseñador de Estructura / Plantilla",
+    desc: "Úsalo cuando necesites organizar algo desde cero (un sistema, un proceso o una plantilla) pero no sepas por dónde empezar.",
+    text: `Actúa como consultor experto en organización de la información y diseño de sistemas de productividad, con experiencia ayudando a personas y equipos a estructurar procesos en herramientas como Notion.
+
+Necesito que me ayudes a diseñar la estructura ideal para: [DESCRIBE AQUÍ QUÉ QUIERES ESTRUCTURAR: ej. "un sistema para planear mi contenido de redes sociales" / "una plantilla para llevar mis proyectos freelance" / "un proceso de onboarding para nuevos clientes"].
+
+Sigue este proceso paso a paso:
+
+1. DIAGNÓSTICO INICIAL
+   Hazme las preguntas necesarias para entender: cuál es mi objetivo final, cómo es mi flujo de trabajo actual (si ya tengo uno), qué problemas quiero resolver, y qué resultado espero ver una vez esté implementado.
+
+2. PROPUESTA DE ESTRUCTURA
+   Con base en mis respuestas, propón la estructura completa: secciones, categorías, campos, pasos o etapas necesarias, presentadas en el orden lógico correcto y agrupadas de forma clara.
+
+3. JUSTIFICACIÓN
+   Explica brevemente por qué esa estructura es la más adecuada para mi caso específico, qué alternativas descartaste y por qué.
+
+4. PROMPT FINAL LISTO PARA USAR
+   Cierra entregándome un prompt completo, listo para copiar y pegar en Notion AI (o en ChatGPT/Claude), que genere automáticamente esa estructura dentro de la herramienta, incluyendo espacios entre [corchetes] para personalizar nombres o categorías específicas.`
+  }
+];
+
+const metaGrid = document.getElementById('metaGrid');
+
+metaPrompts.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'meta-card';
+
+  const escaped = p.text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\[(.*?)\]/g, '<span class="gap">[$1]</span>');
+
+  card.innerHTML = `
+    <div class="meta-number">Meta-prompt 0${i + 1}</div>
+    <h3 class="meta-title">${p.title}</h3>
+    <p class="meta-desc">${p.desc}</p>
+    <div class="meta-prompt-box">${escaped}</div>
+    <button class="copy-btn" data-meta-index="${i}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copiar prompt
+    </button>
+  `;
+  metaGrid.appendChild(card);
+});
+
+metaGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('.copy-btn');
+  if(!btn) return;
+  const idx = btn.getAttribute('data-meta-index');
+  const text = metaPrompts[idx].text;
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> ¡Copiado!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = original;
+    }, 1800);
+  });
+});
+
+const grid = document.getElementById('cardsGrid');
+
+prompts.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const escaped = p.text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\[(.*?)\]/g, '<span class="gap">[$1]</span>');
+
+  card.innerHTML = `
+    <div class="card-top">
+      <div>
+        <div class="card-tag">${p.tag}</div>
+        <h3 class="card-title">${p.title}</h3>
+      </div>
+    </div>
+    <p class="card-desc">${p.desc}</p>
+    <div class="prompt-box" id="box-${i}">${escaped}</div>
+    <button class="copy-btn" data-index="${i}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copiar prompt
+    </button>
+  `;
+  grid.appendChild(card);
+});
+
+grid.addEventListener('click', (e) => {
+  const btn = e.target.closest('.copy-btn');
+  if(!btn) return;
+  const idx = btn.getAttribute('data-index');
+  const text = prompts[idx].text;
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> ¡Copiado!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = original;
+    }, 1800);
+  });
+});
+
+// Para poner tu logo: reemplaza el src de la imagen abajo y descomenta
+// document.getElementById('logoImg').src = 'logo-kopiloto.png';
+// document.getElementById('logoImg').style.display = 'block';
+// document.getElementById('logoSlot').style.border = 'none';
+</script>
+
+</body>
+</html>
